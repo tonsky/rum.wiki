@@ -1,15 +1,5 @@
 Here are some useful mixins. Feel free to add your own:
 
-# Helper functions
-
-```clojure
-(defn transfer
-  "Transfers the state keys."
-  [& keys]
-  (fn transfer-state [old new]
-    (merge new (select-keys old keys))))
-```
-
 # Debouncer
 
 ```clojure
@@ -26,8 +16,7 @@ Here are some useful mixins. Feel free to add your own:
       (.fire (:debouncer state))"
   ([ms] (debouncer-mixin ms nil))
   ([ms cb]
-   {:transfer-state (transfer :debouncer)
-    :will-mount
+   {:will-mount
     (fn debouncer-mount [state]
       (assoc state :debouncer (Debouncer. (if (nil? cb) #(%1) cb) ms)))
     :will-unmount
