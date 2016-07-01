@@ -130,3 +130,30 @@ Install a keyboard shortcut that is only valid while the component is mounted:
      (fn []
        (.unregisterShortcut handler key)))))
 ```
+
+# Remember state
+
+This mixin can be used to remember the state of a component. For this to work you need to UNIQUELY identify
+your component somehow. For instance, by generating some unique id from the given args to your component:
+
+```clojure
+(defn remember-state-mixin
+  "Remembers the state :rum/local for a given component and swaps it back on mount.
+   The given function is passed the args of the component (with apply).
+   And should return a map key that is used to uniquely identify the component.
+
+     (remember-state-mixin (fn [arg1 arg2] (:db/id arg1)))"
+  [f]
+  (let [store (atom {})
+        key-fn (fn [state] (apply f (:rum/args state)))]
+    {:will-unmount
+     (fn remember-state-unmount [state]
+       (swap! store assoc (key-fn state) @(:rum/local state))
+       state)
+     :will-mount
+     (fn remember-state-mount [state]
+       (let [old-state @store
+             key (key-fn state)]
+         (swap! (:rum/local state) merge (get old-state key {})))
+       state)}))
+```
