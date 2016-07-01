@@ -24,3 +24,31 @@ Here are some useful mixins. Feel free to add your own:
       (.dispose (:debouncer state))
       state)}))
 ```
+
+# Install CSS styles on mount
+
+For your root rum component, you can install CSS styles on mount and uninstall them on unmount.
+This is useful if you have your (garden) styles defined in `cljc` file. In production you generate
+a css file and include it with a normal `<style>` tag, in development however, you can just use this
+mixin to have them automatically be applied as soon as you change any style.
+
+```clojure
+(ns ...
+  (:require [goog.style :as gstyle]))
+
+(defn install-styles-mixin
+  "Installes the stylesheet when mounting. Uninstall when unmount.
+   Useful for use at the very root render and use with garden in a cljc environment.
+   Live update of CSS without needing to go trough figwheel :)"
+  [css-str]
+  {:will-mount
+   (fn [st]
+     (assoc st ::stylesheet (gstyle/installStyles css-str)))
+   :will-unmount
+   (fn [st]
+     (gstyle/uninstallStyles (::stylesheet st))
+     st)})
+
+;; Then use them like so:
+app < (install-styles-mixin (your-cljc/gen-css))
+```
