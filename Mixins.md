@@ -77,3 +77,56 @@ You can measure how long a component needs to render with this mixin:
          res#))
     `(do ~@body)))
 ```
+
+# Keyboard shortcut
+
+Install a keyboard shortcut that is only valid while the component is mounted:
+
+```clojure
+(defn keyboard-mixin
+  "Triggers f when key is pressed while the component is mounted.
+   if target is a function it will be called AFTER the component mounted
+   with state and should return a dom node that is the target of the listener.
+   If no target is given it is defaulted to js/window (global handler)
+   Ex:
+     (keyboard-mixin \"esc\" #(browse-to :home/home))"
+  ([key f] (keyboard-mixin key f js/window))
+  ([key f target]
+   (let [target-fn (if (fn? target) target (fn [_] target))]
+     {:did-mount
+      (fn [state]
+        (assoc state ::keyboard-listener
+                     (keyboard/install-shortcut! key f false (target-fn state))))
+      :will-unmount
+      (fn [state]
+        ((::keyboard-listener state))
+        state)})))
+
+;; where install-shortcut! is:
+(ns you-tools.keyboard
+  (:require [goog.events :as events]
+            [goog.ui.KeyboardShortcutHandler.EventType :as EventType]
+            [goog.events.KeyCodes :as KeyCodes])
+  (:import  [goog.ui KeyboardShortcutHandler]))
+
+(defn install-shortcut!
+  "Installs a Keyboard Shortcut handler.
+   The key is a string the trigger is a function that will receive the keyboard event as the
+   first argument. If once? is true the keyboard shortcut is only fired once.
+   The unregister handler is returned and can be called to unregister the listener.
+   If target is not given it's attached to window."
+  ([key trigger] (install-shortcut! key trigger false js/window))
+  ([key trigger once?] (install-shortcut! key trigger once? js/window))
+  ([key trigger once? target]
+   (let [handler (new KeyboardShortcutHandler target)]
+     (.registerShortcut handler (str key once?) key)
+     (events/listen
+              handler
+              EventType/SHORTCUT_TRIGGERED
+              (fn [e]
+                (trigger e)
+                (when once?
+                  (.unregisterShortcut handler keys))))
+     (fn []
+       (.unregisterShortcut handler key)))))
+```
