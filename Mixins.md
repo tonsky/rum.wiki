@@ -52,3 +52,28 @@ mixin to have them automatically be applied as soon as you change any style.
 ;; Then use them like so:
 app < (install-styles-mixin (your-cljc/gen-css))
 ```
+
+# Measure render
+
+You can measure how long a component needs to render with this mixin:
+
+```clojure
+(defn perf-measure-mixin
+  [desc]
+  "Does performance measurements in development."
+  {:wrap-render
+   (fn wrap-render [render-fn]
+     (fn [state]
+       (profile
+         (str "Render " desc)
+         (render-fn state))))})
+;; where profile is a macro like this:
+(defmacro profile [k & body]
+  (if macros/dev?
+    `(let [k# ~k]
+       (.time js/console k#)
+       (let [res# (do ~@body)]
+         (.timeEnd js/console k#)
+         res#))
+    `(do ~@body)))
+```
