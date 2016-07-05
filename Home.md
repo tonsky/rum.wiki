@@ -34,3 +34,20 @@ Then from within your program run:
 ```
 
 and results will be printed to the developer console.
+
+# Get displayName of component
+
+This might be useful for development when you want to know which component this mixin is handling:
+
+```clojure
+(ns ...
+  (:require [goog.object :as gobj]))
+
+(defn display-name
+  "Returns the displayname of the component"
+  [state]
+  (gobj/getValueByKeys
+    (:rum/react-component state)
+    "constructor"
+    "displayName"))
+```
