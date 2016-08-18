@@ -1,5 +1,32 @@
 Here are some useful mixins. Feel free to add your own:
 
+# Request stuff on mount by AJAX
+
+Components using this mixin will do an AJAX request on mount and will update themselves when they got a reply. Mixin puts an atom to the state whose value (after deref) is either nil (request pending) or returned value.
+
+```clojure
+(defn ajax-mixin [url key]
+  { :will-mount
+    (fn [state]
+      (let [*data (atom nil)
+            comp  (:rum/react-component state)]
+        (ajax
+          url 
+          (fn [data]
+            (reset! *data data)
+            (rum/request-render comp)))
+        (assoc state key *data))) })
+
+
+(rum/defcs user-info < (ajax-mixin "/api/user/info" ::user)
+  [state]
+  (if-let [user @(::user state)]
+    ...
+    [:div "Loading..."]))
+```
+
+Customize to your taste: dynamic URL generation from component args, AJAX retries, failed state, callback on finish, deserialization.
+
 # Debouncer
 
 ```clojure
