@@ -1,13 +1,9 @@
 ## Optimizations
 
-See:
-
 https://github.com/r0man/sablono/wiki/Optimization-Tips
 
 
 ## Use different React version
-
-See:
 
 http://stackoverflow.com/questions/37320212/use-a-different-react-version-with-clojurescript-react-libraries-reagent-om-rum
 
@@ -35,7 +31,31 @@ Then from within your program run:
 
 and results will be printed to the developer console.
 
-# Get displayName of component
+## Using 3rd-party React components
+
+Given e.g. [react-router-transition](https://github.com/maisano/react-router-transition)
+
+```clj
+(defn route-transition [pathname children]
+  (js/React.createElement js/RouteTransition
+    #js { :pathname pathname
+          :atEnter  #js { :opacity 0 }
+          :atLeave  #js { opacity: 0 }
+          :atActive #js { opacity: 1 } }
+    (clj->js children)))
+```
+
+Another example [react-component/slider](https://github.com/react-component/slider)
+
+```clj
+(rum/defc slider []
+  (js/React.createElement js/Slider #js { :min 0
+                                          :max 100
+                                          :range true
+                                          :defaultValue #js [40 60] }))
+```
+
+## Get displayName of component
 
 This might be useful for development when you want to know which component this mixin is handling:
 
