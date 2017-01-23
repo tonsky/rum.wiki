@@ -55,6 +55,8 @@ Another example [react-component/slider](https://github.com/react-component/slid
                                           :defaultValue #js [40 60] }))
 ```
 
+**Note:** See how `defn` is used here instead of `defc`? Using `defc` would cause two components being created (e.g. `range-slider` and the `Slider` component). Because in many cases you don't need the wrapping component you can just use `defn`.
+
 ## Get displayName of component
 
 This might be useful for development when you want to know which component this mixin is handling:
