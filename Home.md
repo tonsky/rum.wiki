@@ -48,9 +48,9 @@ Given e.g. [react-router-transition](https://github.com/maisano/react-router-tra
 Another example [react-component/slider](https://github.com/react-component/slider)
 
 ```clj
-(rum/defc slider []
-  (js/React.createElement js/Slider #js { :min 0
-                                          :max 100
+(defn range-slider [min max]
+  (js/React.createElement js/Slider #js { :min min
+                                          :max max
                                           :range true
                                           :defaultValue #js [40 60] }))
 ```
