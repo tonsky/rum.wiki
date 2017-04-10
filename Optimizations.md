@@ -16,4 +16,14 @@ When you have many components (and especially if you target mobile) you may noti
 
 This can improve startup time (for me by 400ms on mobile, for ~100 components).
 
+Further avoiding the (costly) `apply` and variable argument function:
+
+```clojure
+;; [goog.functions :as gf]
+
+(let [c (gf/cacheReturnValue #(create-component spec))]
+      (fn []
+        (let [ctr (c)]
+          (.apply ctr ctr (js-arguments)))))
+```
 
