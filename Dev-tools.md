@@ -19,6 +19,7 @@ You might want to further pick your state apart and dump them on several console
                             (gobj/findValue (fn [v k] (.startsWith k "__reactInternalInstance")))
                             (aget "_debugOwner"))]
     (let [st (some-> owner .-stateNode .-state (aget ":rum/state") deref)]
+      (js/console.info "Key: " (.-key owner))
       (js/console.info "Rum state: " st))))
 
 (when ^boolean goog/DEBUG
